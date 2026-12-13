@@ -60,6 +60,23 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:32px}
 details p{font-size:15px;margin-top:8px}
+textarea{width:100%;min-height:96px;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.ok-msg{color:#0f7a4a;font-weight:700;font-size:15px;margin:10px 0 0}
+@media (prefers-color-scheme:dark){.ok-msg{color:#6fd3a0}}
+.sug{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.gift-note{background:var(--soft);border:2px dashed var(--gold);border-radius:14px;padding:14px 16px;margin:8px 0 14px;text-align:left}
+.gift-note b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.gift-note span{font-size:17px;font-weight:700;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.rm{min-height:44px;border:0;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0 6px;font-size:14px}
+@media (prefers-color-scheme:dark){.rm{color:#ff8a9a}}
+.box{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}
+.box h3{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;margin:14px 0 4px}
+.count{font-family:Fredoka,sans-serif;font-size:18px;color:var(--mute);margin:4px 0 0}
+.count b{font-size:32px;color:var(--ink)}
+.preview{background:var(--soft);border-radius:14px;padding:14px 16px;margin:6px 0 4px}
+.preview .nm{font-weight:800;font-size:20px}
 </style>
 </head>
 <body>
@@ -67,7 +84,7 @@ details p{font-size:15px;margin-top:8px}
 <section class="hero" id="hero">
   <span class="tag" id="modo">Versão de teste · 3 participantes</span>
   <h1>Amigo oculto da família</h1>
-  <p id="sub">Sorteie, mande um link secreto para cada pessoa e deixe cada um abrir o próprio presente.</p>
+  <p id="sub">Cada um se inscreve com uma sugestão de presente, você sorteia e cada pessoa recebe um link secreto.</p>
   <svg class="gift" viewBox="0 0 400 330" aria-hidden="true">
     <g id="shine">
       <circle cx="200" cy="150" r="120" fill="#f2b632" opacity=".25"/>
@@ -87,22 +104,76 @@ details p{font-size:15px;margin-top:8px}
 
 <section class="card" aria-live="polite">
 
-  <form class="view" id="v-nomes" hidden>
-    <h2>Quem vai participar?</h2>
-    <p>Digite o nome de cada pessoa. Depois do sorteio, você recebe um link secreto para cada uma. <strong>Nenhum resultado aparece na sua tela.</strong></p>
-    <div id="campos"></div>
-    <button class="btn" type="submit">Fazer o sorteio</button>
-    <p class="err" id="nomes-msg" hidden></p>
+  <!-- Organizador: montar a lista -->
+  <div class="view" id="v-lista" hidden>
+    <h2>Monte a lista</h2>
+    <p>Envie o convite para a família. Cada pessoa preenche o nome e uma sugestão de presente e te manda de volta pelo WhatsApp.</p>
+    <a class="btn alt" id="b-convite" target="_blank" rel="noopener">Enviar convite no WhatsApp</a>
+    <button class="btn ghost" id="b-convite-cp" type="button">Copiar convite</button>
+
+    <div class="box">
+      <h3>Inscritos</h3>
+      <p class="count"><b id="n-insc">0</b> de <span id="n-tot">3</span></p>
+      <ul class="rows" id="insc"></ul>
+      <button class="btn" id="b-sortear" type="button" disabled>Fazer o sorteio</button>
+      <p class="err" id="sortear-msg" hidden></p>
+    </div>
+
+    <div class="box">
+      <h3>Recebeu uma inscrição?</h3>
+      <p class="hint">Toque no link que a pessoa te mandou. Se ele abrir em outro navegador, copie a mensagem inteira e cole aqui.</p>
+      <textarea id="colar" aria-label="Mensagem de inscrição recebida" placeholder="Cole aqui a mensagem recebida"></textarea>
+      <button class="btn ghost" id="b-colar" type="button">Adicionar inscrição</button>
+      <p class="err" id="colar-msg" hidden></p>
+    </div>
+
+    <details>
+      <summary>Adicionar alguém manualmente</summary>
+      <p>Use para você mesmo ou para quem não tem WhatsApp.</p>
+      <label for="m-nome">Nome</label>
+      <input type="text" id="m-nome" maxlength="40" autocomplete="off">
+      <label for="m-sug">Sugestão de presente</label>
+      <textarea id="m-sug" maxlength="200" placeholder="Ex.: livro de receitas, perfume, camisa M"></textarea>
+      <button class="btn ghost" id="b-manual" type="button">Adicionar à lista</button>
+      <p class="err" id="manual-msg" hidden></p>
+    </details>
+  </div>
+
+  <!-- Organizador: inscrição recebida por link -->
+  <div class="view" id="v-recebida" hidden>
+    <h2>Inscrição recebida</h2>
+    <div class="preview"><div class="nm" id="r-nome"></div><p class="sug" id="r-sug"></p></div>
+    <button class="btn alt" id="b-add" type="button">Adicionar ao sorteio</button>
+    <button class="btn ghost" id="b-ir-lista" type="button">Ver a lista</button>
+    <p class="err" id="add-msg" hidden></p>
+    <p class="hint">Só o organizador deve abrir este link, no aparelho onde vai fazer o sorteio.</p>
+  </div>
+
+  <!-- Participante: inscrever-se -->
+  <form class="view" id="v-participar" hidden>
+    <h2>Quero participar</h2>
+    <p>Preencha e envie para o organizador. Depois do sorteio, você recebe o seu link secreto.</p>
+    <label for="p-nome">Seu nome</label>
+    <input type="text" id="p-nome" maxlength="40" autocomplete="given-name" required>
+    <label for="p-sug">Sugestão de presente</label>
+    <textarea id="p-sug" maxlength="200" placeholder="Ex.: livro de receitas, perfume, camisa M"></textarea>
+    <p class="hint">Quem te tirar vai ver esta sugestão. Pode dar mais de uma ideia.</p>
+    <button class="btn alt" type="submit">Enviar para o organizador no WhatsApp</button>
+    <button class="btn ghost" id="b-p-cp" type="button">Copiar mensagem</button>
+    <p class="err" id="p-msg" hidden></p>
+    <p class="ok-msg" id="p-ok" hidden>Pronto! Agora é só esperar o organizador te mandar o seu link secreto.</p>
   </form>
 
+  <!-- Organizador: links gerados -->
   <div class="view" id="v-links" hidden>
     <h2>Sorteio feito!</h2>
     <p>Envie a cada pessoa <strong>somente o link dela</strong>, de preferência numa conversa individual. Não abra os links dos outros: cada um mostra o presente daquela pessoa.</p>
     <ul class="rows" id="rows"></ul>
-    <button class="btn ghost" id="b-novo" type="button">Apagar e fazer novo sorteio</button>
-    <p class="small" id="novo-aviso" hidden>Toque de novo para confirmar. Os links já enviados deixam de valer para o novo sorteio.</p>
+    <button class="btn ghost" id="b-novo" type="button">Apagar sorteio e voltar à lista</button>
+    <p class="small" id="novo-aviso" hidden>Toque de novo para confirmar. Os links já enviados deixam de valer.</p>
   </div>
 
+  <!-- Participante: link secreto -->
   <div class="view reveal" id="v-pessoa" hidden>
     <h2>Olá, <span id="dono"></span>!</h2>
     <div id="fechado">
@@ -113,6 +184,7 @@ details p{font-size:15px;margin-top:8px}
     <div id="aberto" hidden>
       <p>Você tirou</p>
       <div class="who" id="quem"></div>
+      <div class="gift-note" id="nota" hidden><b>Sugestão de presente</b><span id="nota-txt"></span></div>
       <p class="small">Guarde segredo! Para ver de novo, é só abrir este mesmo link.</p>
       <button class="btn ghost" id="b-fechar" type="button">Esconder</button>
     </div>
@@ -120,12 +192,12 @@ details p{font-size:15px;margin-top:8px}
 
   <div class="view" id="v-ruim" hidden>
     <h2>Link incompleto</h2>
-    <p>Não consegui ler este link. Ele pode ter sido cortado ao copiar. Peça ao organizador para enviar de novo.</p>
+    <p>Não consegui ler este link. Ele pode ter sido cortado ao copiar. Peça para enviarem de novo.</p>
   </div>
 
   <details>
     <summary>Como o segredo é garantido</summary>
-    <p>O sorteio acontece no próprio aparelho do organizador e o resultado nunca aparece na tela dele. Cada pessoa recebe um link com o seu resultado trancado por uma chave que só existe dentro daquele link.</p>
+    <p>O sorteio acontece no próprio aparelho do organizador e o resultado nunca aparece na tela dele. Cada pessoa recebe um link com o seu resultado, e a sugestão de quem ela tirou, trancados por uma chave que só existe dentro daquele link.</p>
     <p>A chave fica na parte do endereço depois do “#”, que o navegador nunca envia para o servidor. Por isso, nem o site guarda quem tirou quem: só quem tem o link consegue abrir.</p>
   </details>
 </section>
@@ -136,11 +208,15 @@ details p{font-size:15px;margin-top:8px}
 const TOTAL = 3;
 const TESTE = true;
 const KEY = 'amigo-oculto-sorteio-v1';
+const KEY_I = 'amigo-oculto-inscritos-v1';
 
 const $ = id => document.getElementById(id);
 $('modo').textContent = (TESTE ? 'Versão de teste · ' : '') + TOTAL + ' participantes';
+$('n-tot').textContent = TOTAL;
 
-function show(v){ for (const el of document.querySelectorAll('.view')) el.hidden = el.id !== v; }
+function show(v){ for (const el of document.querySelectorAll('.view')) el.hidden = el.id !== v; window.scrollTo(0, 0); }
+function aviso(id, t){ const el = $(id); el.textContent = t || ''; el.hidden = !t; }
+const limpa = (s, n) => String(s || '').trim().replace(/[ \t]+/g, ' ').slice(0, n);
 const b64u = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const unb64u = s => { s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
 function rand(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
@@ -152,8 +228,16 @@ function embaralhar(arr){
   } while (p.some((x, i) => x === arr[i]));
   return p;
 }
-function ler(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
-function gravar(v){ try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch(e){} }
+function ler(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function gravar(k, v){ try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch(e){} }
+function base(){ return location.href.split('#')[0]; }
+function irPara(hash){ history.replaceState(null, '', base() + (hash ? '#' + hash : '')); iniciar(); }
+
+async function copiar(btn, txt, rotulo){
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copiado!'; }
+  catch(e){ btn.textContent = 'Não deu para copiar'; }
+  setTimeout(() => { btn.textContent = rotulo; }, 2000);
+}
 
 async function trancar(obj){
   const raw = crypto.getRandomValues(new Uint8Array(16));
@@ -171,18 +255,107 @@ async function destrancar(hash){
   return JSON.parse(new TextDecoder().decode(txt));
 }
 
-/* ---------- Organizador ---------- */
-function montarCampos(){
-  const box = $('campos'); box.textContent = '';
-  for (let i = 0; i < TOTAL; i++){
-    const l = document.createElement('label'); l.htmlFor = 'n' + i; l.textContent = 'Participante ' + (i + 1);
-    const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'n' + i; inp.maxLength = 40; inp.required = true; inp.autocomplete = 'off';
-    box.append(l, inp);
-  }
+/* ---------- Inscrições ---------- */
+const codificar = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+function decodificar(c){
+  const o = JSON.parse(new TextDecoder().decode(unb64u(c)));
+  const nome = limpa(o.n, 40), sug = limpa(o.s, 200);
+  if (!nome) throw new Error('sem nome');
+  return {nome, sug};
+}
+function inscritos(){ const l = ler(KEY_I); return Array.isArray(l) ? l : []; }
+
+function adicionar(p){
+  if (ler(KEY)) return 'O sorteio já foi feito. Para incluir alguém, apague o sorteio primeiro.';
+  const l = inscritos();
+  const i = l.findIndex(x => x.nome.toLowerCase() === p.nome.toLowerCase());
+  if (i >= 0){ l[i] = p; gravar(KEY_I, l); return ''; }
+  if (l.length >= TOTAL) return 'A lista já tem ' + TOTAL + ' pessoas. Remova alguém antes de adicionar.';
+  l.push(p); gravar(KEY_I, l); return '';
 }
 
-function base(){ return location.href.split('#')[0]; }
+function msgConvite(){
+  return 'Vamos fazer o nosso amigo oculto! Entre neste link, coloque seu nome e uma sugestão de presente e me mande de volta: ' + base() + '#participar';
+}
+function msgInscricao(nome, sug){
+  return 'Minha inscrição no amigo oculto (' + nome + '). Organizador, toque no link para me adicionar: ' + base() + '#i=' + codificar({n: nome, s: sug});
+}
 
+function mostrarLista(){
+  show('v-lista');
+  $('sub').textContent = 'Cada um se inscreve com uma sugestão de presente, você sorteia e cada pessoa recebe um link secreto.';
+  $('b-convite').href = 'https://wa.me/?text=' + encodeURIComponent(msgConvite());
+  const l = inscritos();
+  $('n-insc').textContent = l.length;
+  const ul = $('insc'); ul.textContent = '';
+  l.forEach((p, i) => {
+    const li = document.createElement('li');
+    const nm = document.createElement('div'); nm.className = 'nm';
+    const t = document.createElement('span'); t.textContent = p.nome;
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = 'Remover';
+    rm.onclick = () => {
+      if (rm.dataset.arm){ const x = inscritos(); x.splice(i, 1); gravar(KEY_I, x); mostrarLista(); return; }
+      rm.dataset.arm = '1'; rm.textContent = 'Confirmar';
+      setTimeout(() => { if (rm.isConnected){ delete rm.dataset.arm; rm.textContent = 'Remover'; } }, 4000);
+    };
+    nm.append(t, rm);
+    const s = document.createElement('p'); s.className = 'sug';
+    s.textContent = p.sug ? 'Sugestão: ' + p.sug : 'Sem sugestão de presente';
+    li.append(nm, s); ul.append(li);
+  });
+  if (!l.length){ const li = document.createElement('li'); li.className = 'sug'; li.textContent = 'Ninguém se inscreveu ainda.'; ul.append(li); }
+  const b = $('b-sortear');
+  b.disabled = l.length !== TOTAL;
+  b.textContent = l.length === TOTAL ? 'Fazer o sorteio' : 'Faltam ' + (TOTAL - l.length) + ' para sortear';
+  aviso('sortear-msg');
+}
+
+$('b-convite-cp').onclick = e => copiar(e.currentTarget, msgConvite(), 'Copiar convite');
+
+$('b-colar').onclick = () => {
+  const m = $('colar').value.match(/#i=([A-Za-z0-9_-]+)/);
+  if (!m){ aviso('colar-msg', 'Não encontrei uma inscrição nesta mensagem. Cole a mensagem inteira, com o link.'); return; }
+  let p; try { p = decodificar(m[1]); } catch(e){ aviso('colar-msg', 'Esta inscrição veio incompleta. Peça para a pessoa enviar de novo.'); return; }
+  const erro = adicionar(p);
+  if (erro){ aviso('colar-msg', erro); return; }
+  $('colar').value = ''; aviso('colar-msg'); mostrarLista();
+};
+
+$('b-manual').onclick = () => {
+  const nome = limpa($('m-nome').value, 40), sug = limpa($('m-sug').value, 200);
+  if (!nome){ aviso('manual-msg', 'Digite o nome.'); return; }
+  const erro = adicionar({nome, sug});
+  if (erro){ aviso('manual-msg', erro); return; }
+  $('m-nome').value = ''; $('m-sug').value = ''; aviso('manual-msg'); mostrarLista();
+};
+
+$('b-sortear').onclick = async () => {
+  const l = inscritos();
+  if (l.length !== TOTAL) return;
+  const b = $('b-sortear');
+  if (!b.dataset.arm){
+    b.dataset.arm = '1'; b.textContent = 'Confirmar: sortear agora';
+    setTimeout(() => { if (b.dataset.arm){ delete b.dataset.arm; mostrarLista(); } }, 5000);
+    return;
+  }
+  delete b.dataset.arm; b.disabled = true; b.textContent = 'Sorteando…';
+  try {
+    const idx = l.map((_, i) => i);
+    const alvo = embaralhar(idx);
+    const lista = [];
+    for (let i = 0; i < l.length; i++){
+      const para = l[alvo[i]];
+      lista.push({nome: l[i].nome, h: await trancar({de: l[i].nome, para: para.nome, sug: para.sug || ''}), env: false});
+    }
+    gravar(KEY, {lista, em: Date.now()});
+    mostrarLinks(ler(KEY));
+  } catch(err){
+    aviso('sortear-msg', 'Seu navegador não conseguiu fazer o sorteio. Tente pelo Chrome ou Safari atualizados.');
+    b.disabled = false; b.textContent = 'Fazer o sorteio';
+  }
+};
+
+/* ---------- Links gerados ---------- */
 function mostrarLinks(s){
   show('v-links');
   $('sub').textContent = 'Envie o link de cada pessoa só para ela.';
@@ -200,62 +373,90 @@ function mostrarLinks(s){
     wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.textContent = 'Enviar no WhatsApp';
     wa.onclick = () => marcar(i);
     const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn ghost'; cp.textContent = 'Copiar mensagem';
-    cp.onclick = async () => {
-      try { await navigator.clipboard.writeText(msg); cp.textContent = 'Copiado!'; marcar(i, true); }
-      catch(e){ cp.textContent = 'Não deu para copiar'; }
-      setTimeout(() => { cp.textContent = 'Copiar mensagem'; }, 2000);
-    };
+    cp.onclick = () => { copiar(cp, msg, 'Copiar mensagem'); marcar(i); };
     acts.append(wa, cp);
-    li.append(nm, acts);
-    ul.append(li);
+    li.append(nm, acts); ul.append(li);
   });
 }
-function marcar(i, semRedesenho){
-  const s = ler(); if (!s || !s.lista[i]) return;
-  s.lista[i].env = true; gravar(s);
+function marcar(i){
+  const s = ler(KEY); if (!s || !s.lista[i]) return;
+  s.lista[i].env = true; gravar(KEY, s);
   const st = $('rows').children[i]?.querySelector('.st');
   if (st){ st.textContent = 'Enviado'; st.classList.add('ok'); }
 }
 
-$('v-nomes').addEventListener('submit', async e => {
-  e.preventDefault();
-  const msg = $('nomes-msg'); msg.hidden = true;
-  const nomes = [...$('campos').querySelectorAll('input')].map(i => i.value.trim().replace(/\s+/g,' '));
-  if (nomes.some(n => !n)){ msg.textContent = 'Preencha todos os nomes.'; msg.hidden = false; return; }
-  const low = nomes.map(n => n.toLowerCase());
-  if (new Set(low).size !== low.length){ msg.textContent = 'Há nomes repetidos. Use um apelido ou o sobrenome para diferenciar.'; msg.hidden = false; return; }
-  try {
-    const alvo = embaralhar(nomes);
-    const lista = [];
-    for (let i = 0; i < nomes.length; i++) lista.push({nome: nomes[i], h: await trancar({de: nomes[i], para: alvo[i]}), env: false});
-    const s = {lista, em: Date.now()};
-    gravar(s);
-    mostrarLinks(s);
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  } catch(err){ msg.textContent = 'Seu navegador não conseguiu fazer o sorteio. Tente pelo Chrome ou Safari atualizados.'; msg.hidden = false; }
-});
-
-let confirmar = false, ct = 0;
+let ct = 0;
 $('b-novo').onclick = () => {
-  if (!confirmar){ confirmar = true; $('novo-aviso').hidden = false; $('b-novo').textContent = 'Confirmar: apagar sorteio'; ct = setTimeout(() => { confirmar = false; $('novo-aviso').hidden = true; $('b-novo').textContent = 'Apagar e fazer novo sorteio'; }, 5000); return; }
-  clearTimeout(ct); confirmar = false; gravar(null);
-  $('novo-aviso').hidden = true; $('b-novo').textContent = 'Apagar e fazer novo sorteio';
-  $('sub').textContent = 'Sorteie, mande um link secreto para cada pessoa e deixe cada um abrir o próprio presente.';
-  montarCampos(); show('v-nomes');
+  const b = $('b-novo');
+  if (!b.dataset.arm){
+    b.dataset.arm = '1'; $('novo-aviso').hidden = false; b.textContent = 'Confirmar: apagar sorteio';
+    ct = setTimeout(() => { delete b.dataset.arm; $('novo-aviso').hidden = true; b.textContent = 'Apagar sorteio e voltar à lista'; }, 5000);
+    return;
+  }
+  clearTimeout(ct); delete b.dataset.arm; $('novo-aviso').hidden = true; b.textContent = 'Apagar sorteio e voltar à lista';
+  gravar(KEY, null); mostrarLista();
 };
 
-/* ---------- Participante ---------- */
+/* ---------- Inscrição recebida (organizador) ---------- */
+let recebida = null;
+$('b-add').onclick = () => {
+  const erro = adicionar(recebida);
+  if (erro){ aviso('add-msg', erro); return; }
+  irPara('');
+};
+$('b-ir-lista').onclick = () => irPara('');
+
+/* ---------- Participante: inscrever-se ---------- */
+function dadosForm(){
+  const nome = limpa($('p-nome').value, 40), sug = limpa($('p-sug').value, 200);
+  if (!nome){ aviso('p-msg', 'Digite o seu nome.'); return null; }
+  aviso('p-msg'); return {nome, sug};
+}
+$('v-participar').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = dadosForm(); if (!d) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msgInscricao(d.nome, d.sug)), '_blank', 'noopener');
+  $('p-ok').hidden = false;
+});
+$('b-p-cp').onclick = e => {
+  const d = dadosForm(); if (!d) return;
+  copiar(e.currentTarget, msgInscricao(d.nome, d.sug), 'Copiar mensagem');
+  $('p-ok').hidden = false;
+};
+
+/* ---------- Participante: link secreto ---------- */
 let dados = null;
-function fechar(){ $('aberto').hidden = true; $('fechado').hidden = false; $('quem').textContent = ''; $('hero').classList.remove('open'); }
+function fechar(){ $('aberto').hidden = true; $('fechado').hidden = false; $('quem').textContent = ''; $('nota-txt').textContent = ''; $('hero').classList.remove('open'); }
 $('b-fechar').onclick = fechar;
 $('b-abrir').onclick = () => {
   $('quem').textContent = dados.para;
+  $('nota').hidden = !dados.sug;
+  $('nota-txt').textContent = dados.sug || '';
   $('fechado').hidden = true; $('aberto').hidden = false;
   $('hero').classList.add('open');
 };
 
+/* ---------- Roteamento ---------- */
 async function iniciar(){
+  $('hero').classList.remove('open');
   const h = location.hash.slice(1);
+  if (h === 'participar'){
+    $('modo').textContent = 'Inscrição';
+    $('sub').textContent = 'Coloque seu nome e uma sugestão de presente para quem te tirar.';
+    $('p-ok').hidden = true;
+    show('v-participar'); return;
+  }
+  if (h.startsWith('i=')){
+    $('modo').textContent = 'Para o organizador';
+    $('sub').textContent = 'Uma nova inscrição chegou.';
+    try {
+      recebida = decodificar(h.slice(2));
+      $('r-nome').textContent = recebida.nome;
+      $('r-sug').textContent = recebida.sug ? 'Sugestão: ' + recebida.sug : 'Sem sugestão de presente';
+      aviso('add-msg'); show('v-recebida');
+    } catch(e){ show('v-ruim'); }
+    return;
+  }
   if (h){
     $('modo').textContent = 'Seu link secreto';
     $('sub').textContent = 'Abra o presente quando estiver sozinho com a tela.';
@@ -267,11 +468,12 @@ async function iniciar(){
     } catch(e){ show('v-ruim'); }
     return;
   }
-  const s = ler();
+  $('modo').textContent = (TESTE ? 'Versão de teste · ' : '') + TOTAL + ' participantes';
+  const s = ler(KEY);
   if (s && s.lista && s.lista.length) mostrarLinks(s);
-  else { montarCampos(); show('v-nomes'); }
+  else mostrarLista();
 }
-window.addEventListener('hashchange', () => location.reload());
+window.addEventListener('hashchange', () => iniciar());
 iniciar();
 }
 </script>
