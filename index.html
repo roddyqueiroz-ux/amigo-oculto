@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Amigo oculto da família</title>
-<meta name="description" content="Sorteio de amigo oculto da família">
+<title>Amigo oculto da família · 21/12/2026</title>
+<meta name="description" content="Sorteio do amigo oculto da família, encontro em 21/12/2026">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sug{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .gift-note{background:var(--soft);border:2px dashed var(--gold);border-radius:14px;padding:14px 16px;margin:8px 0 14px;text-align:left}
 .gift-note b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-.gift-note span{font-size:17px;font-weight:700;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.gift-note>span{font-size:17px;font-weight:700;color:var(--ink);white-space:pre-wrap;word-break:break-word}
 .rm{min-height:44px;border:0;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0 6px;font-size:14px}
 @media (prefers-color-scheme:dark){.rm{color:#ff8a9a}}
 .box{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}
@@ -77,13 +77,16 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count b{font-size:32px;color:var(--ink)}
 .preview{background:var(--soft);border-radius:14px;padding:14px 16px;margin:6px 0 4px}
 .preview .nm{font-weight:800;font-size:20px}
+.hero h1 .data{display:block;font-size:.5em;font-weight:600;color:var(--gold);margin-top:10px}
+.opc{font-weight:600;color:var(--mute)}
+.gift-note.msg{border-style:solid;border-color:var(--line)}
 </style>
 </head>
 <body>
 <main class="wrap">
 <section class="hero" id="hero">
-  <span class="tag" id="modo">Versão de teste · 3 participantes</span>
-  <h1>Amigo oculto da família</h1>
+  <span class="tag" id="modo">6 participantes</span>
+  <h1>Amigo oculto da família<span class="data">Encontro em 21/12/2026</span></h1>
   <p id="sub">Cada um se inscreve com uma sugestão de presente, você sorteia e cada pessoa recebe um link secreto.</p>
   <svg class="gift" viewBox="0 0 400 330" aria-hidden="true">
     <g id="shine">
@@ -134,6 +137,8 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <input type="text" id="m-nome" maxlength="40" autocomplete="off">
       <label for="m-sug">Sugestão de presente</label>
       <textarea id="m-sug" maxlength="200" placeholder="Ex.: livro de receitas, perfume, camisa M"></textarea>
+      <label for="m-msg">Mensagem para quem tirar <span class="opc">(opcional)</span></label>
+      <textarea id="m-msg" maxlength="300" placeholder="Ex.: Adoro chocolate amargo! Meu número de roupa é M."></textarea>
       <button class="btn ghost" id="b-manual" type="button">Adicionar à lista</button>
       <p class="err" id="manual-msg" hidden></p>
     </details>
@@ -142,7 +147,7 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <!-- Organizador: inscrição recebida por link -->
   <div class="view" id="v-recebida" hidden>
     <h2>Inscrição recebida</h2>
-    <div class="preview"><div class="nm" id="r-nome"></div><p class="sug" id="r-sug"></p></div>
+    <div class="preview"><div class="nm" id="r-nome"></div><p class="sug" id="r-sug"></p><p class="sug" id="r-msg"></p></div>
     <button class="btn alt" id="b-add" type="button">Adicionar ao sorteio</button>
     <button class="btn ghost" id="b-ir-lista" type="button">Ver a lista</button>
     <p class="err" id="add-msg" hidden></p>
@@ -156,8 +161,10 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <label for="p-nome">Seu nome</label>
     <input type="text" id="p-nome" maxlength="40" autocomplete="given-name" required>
     <label for="p-sug">Sugestão de presente</label>
-    <textarea id="p-sug" maxlength="200" placeholder="Ex.: livro de receitas, perfume, camisa M"></textarea>
+    <textarea id="p-sug" maxlength="200" placeholder="Ex.: livro de receitas, perfume, camisa M" required></textarea>
     <p class="hint">Quem te tirar vai ver esta sugestão. Pode dar mais de uma ideia.</p>
+    <label for="p-msg">Mensagem para quem te tirar <span class="opc">(opcional)</span></label>
+    <textarea id="p-msg" maxlength="300" placeholder="Ex.: Adoro chocolate amargo! Meu número de roupa é M."></textarea>
     <button class="btn alt" type="submit">Enviar para o organizador no WhatsApp</button>
     <button class="btn ghost" id="b-p-cp" type="button">Copiar mensagem</button>
     <p class="err" id="p-msg" hidden></p>
@@ -185,6 +192,8 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <p>Você tirou</p>
       <div class="who" id="quem"></div>
       <div class="gift-note" id="nota" hidden><b>Sugestão de presente</b><span id="nota-txt"></span></div>
+      <div class="gift-note msg" id="recado" hidden><b>Mensagem de <span id="recado-de"></span></b><span id="recado-txt"></span></div>
+      <p class="small">O encontro é no dia 21/12/2026.</p>
       <p class="small">Guarde segredo! Para ver de novo, é só abrir este mesmo link.</p>
       <button class="btn ghost" id="b-fechar" type="button">Esconder</button>
     </div>
@@ -205,10 +214,11 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <script>
 {
-const TOTAL = 3;
-const TESTE = true;
-const KEY = 'amigo-oculto-sorteio-v2';
-const KEY_I = 'amigo-oculto-inscritos-v1';
+const TOTAL = 6;
+const TESTE = false;
+const DATA = '21/12/2026';
+const KEY = 'amigo-oculto-final-sorteio-v1';
+const KEY_I = 'amigo-oculto-final-inscritos-v1';
 
 const $ = id => document.getElementById(id);
 $('modo').textContent = (TESTE ? 'Versão de teste · ' : '') + TOTAL + ' participantes';
@@ -259,9 +269,9 @@ async function destrancar(hash){
 const codificar = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
 function decodificar(c){
   const o = JSON.parse(new TextDecoder().decode(unb64u(c)));
-  const nome = limpa(o.n, 40), sug = limpa(o.s, 200);
+  const nome = limpa(o.n, 40), sug = limpa(o.s, 200), msg = limpa(o.m, 300);
   if (!nome) throw new Error('sem nome');
-  return {nome, sug};
+  return {nome, sug, msg};
 }
 function inscritos(){ const l = ler(KEY_I); return Array.isArray(l) ? l : []; }
 
@@ -275,10 +285,11 @@ function adicionar(p){
 }
 
 function msgConvite(){
-  return 'Vamos fazer o nosso amigo oculto! Entre neste link, coloque seu nome e uma sugestão de presente e me mande de volta: ' + base() + '#participar';
+  return 'Vamos fazer o nosso amigo oculto! O encontro é no dia ' + DATA + '. Entre neste link, coloque seu nome e uma sugestão de presente e me mande de volta: ' + base() + '#participar';
 }
-function msgInscricao(nome, sug){
-  return 'Minha inscrição no amigo oculto (' + nome + '). Organizador, toque no link para me adicionar: ' + base() + '#i=' + codificar({n: nome, s: sug});
+function msgInscricao(nome, sug, msg){
+  const o = {n: nome, s: sug}; if (msg) o.m = msg;
+  return 'Minha inscrição no amigo oculto (' + nome + '). Organizador, toque no link para me adicionar: ' + base() + '#i=' + codificar(o);
 }
 
 function mostrarLista(){
@@ -301,7 +312,9 @@ function mostrarLista(){
     nm.append(t, rm);
     const s = document.createElement('p'); s.className = 'sug';
     s.textContent = p.sug ? 'Sugestão: ' + p.sug : 'Sem sugestão de presente';
-    li.append(nm, s); ul.append(li);
+    li.append(nm, s);
+    if (p.msg){ const m = document.createElement('p'); m.className = 'sug'; m.textContent = 'Deixou uma mensagem para o amigo oculto'; li.append(m); }
+    ul.append(li);
   });
   if (!l.length){ const li = document.createElement('li'); li.className = 'sug'; li.textContent = 'Ninguém se inscreveu ainda.'; ul.append(li); }
   const b = $('b-sortear');
@@ -322,11 +335,12 @@ $('b-colar').onclick = () => {
 };
 
 $('b-manual').onclick = () => {
-  const nome = limpa($('m-nome').value, 40), sug = limpa($('m-sug').value, 200);
+  const nome = limpa($('m-nome').value, 40), sug = limpa($('m-sug').value, 200), msg = limpa($('m-msg').value, 300);
   if (!nome){ aviso('manual-msg', 'Digite o nome.'); return; }
-  const erro = adicionar({nome, sug});
+  if (!sug){ aviso('manual-msg', 'Digite a sugestão de presente.'); return; }
+  const erro = adicionar({nome, sug, msg});
   if (erro){ aviso('manual-msg', erro); return; }
-  $('m-nome').value = ''; $('m-sug').value = ''; aviso('manual-msg'); mostrarLista();
+  $('m-nome').value = ''; $('m-sug').value = ''; $('m-msg').value = ''; aviso('manual-msg'); mostrarLista();
 };
 
 $('b-sortear').onclick = async () => {
@@ -345,7 +359,7 @@ $('b-sortear').onclick = async () => {
     const lista = [];
     for (let i = 0; i < l.length; i++){
       const para = l[alvo[i]];
-      lista.push({nome: l[i].nome, h: await trancar({de: l[i].nome, para: para.nome, sug: para.sug || ''}), env: false});
+      lista.push({nome: l[i].nome, h: await trancar({de: l[i].nome, para: para.nome, sug: para.sug || '', msg: para.msg || ''}), env: false});
     }
     gravar(KEY, {lista, em: Date.now()});
     mostrarLinks(ler(KEY));
@@ -408,30 +422,34 @@ $('b-ir-lista').onclick = () => irPara('');
 
 /* ---------- Participante: inscrever-se ---------- */
 function dadosForm(){
-  const nome = limpa($('p-nome').value, 40), sug = limpa($('p-sug').value, 200);
+  const nome = limpa($('p-nome').value, 40), sug = limpa($('p-sug').value, 200), msg = limpa($('p-msg').value, 300);
   if (!nome){ aviso('p-msg', 'Digite o seu nome.'); return null; }
-  aviso('p-msg'); return {nome, sug};
+  if (!sug){ aviso('p-msg', 'Digite uma sugestão de presente.'); return null; }
+  aviso('p-msg'); return {nome, sug, msg};
 }
 $('v-participar').addEventListener('submit', e => {
   e.preventDefault();
   const d = dadosForm(); if (!d) return;
-  window.open('https://wa.me/?text=' + encodeURIComponent(msgInscricao(d.nome, d.sug)), '_blank', 'noopener');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msgInscricao(d.nome, d.sug, d.msg)), '_blank', 'noopener');
   $('p-ok').hidden = false;
 });
 $('b-p-cp').onclick = e => {
   const d = dadosForm(); if (!d) return;
-  copiar(e.currentTarget, msgInscricao(d.nome, d.sug), 'Copiar mensagem');
+  copiar(e.currentTarget, msgInscricao(d.nome, d.sug, d.msg), 'Copiar mensagem');
   $('p-ok').hidden = false;
 };
 
 /* ---------- Participante: link secreto ---------- */
 let dados = null;
-function fechar(){ $('aberto').hidden = true; $('fechado').hidden = false; $('quem').textContent = ''; $('nota-txt').textContent = ''; $('hero').classList.remove('open'); }
+function fechar(){ $('aberto').hidden = true; $('fechado').hidden = false; $('quem').textContent = ''; $('nota-txt').textContent = ''; $('recado-txt').textContent = ''; $('hero').classList.remove('open'); }
 $('b-fechar').onclick = fechar;
 $('b-abrir').onclick = () => {
   $('quem').textContent = dados.para;
   $('nota').hidden = !dados.sug;
   $('nota-txt').textContent = dados.sug || '';
+  $('recado').hidden = !dados.msg;
+  $('recado-de').textContent = dados.para;
+  $('recado-txt').textContent = dados.msg || '';
   $('fechado').hidden = true; $('aberto').hidden = false;
   $('hero').classList.add('open');
 };
@@ -453,6 +471,7 @@ async function iniciar(){
       recebida = decodificar(h.slice(2));
       $('r-nome').textContent = recebida.nome;
       $('r-sug').textContent = recebida.sug ? 'Sugestão: ' + recebida.sug : 'Sem sugestão de presente';
+      $('r-msg').textContent = recebida.msg ? 'Mensagem: ' + recebida.msg : '';
       aviso('add-msg'); show('v-recebida');
     } catch(e){ show('v-ruim'); }
     return;
